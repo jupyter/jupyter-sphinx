@@ -415,3 +415,28 @@ def test_no_deprecated_env_app(sphinx_build_factory, directive, tmp_path):
     html = sphinx_build.index_html
     assert "I am html output" in html.select("div.jupyter_cell")[0].text
     assert html.select("a.download")[0]["href"].endswith("index.py")
+
+
+
+def test_stderr_ignore_keeps_stdout(sphinx_build_factory, directive):
+    source = directive(
+        "execute",
+        ["import sys", "print('visible output')", "print('hidden log', file=sys.stderr)"],
+        [("stderr", "ignore"), "hide-code"],
+    )
+    sphinx_build = sphinx_build_factory(source).build()
+    assert "Cell printed to stderr" not in sphinx_build.warnings
+    assert "Error in \"jupyter-execute\" directive" not in sphinx_build.warnings
+    assert "visible output" in sphinx_build.index_html.get_text()
+    assert "hidden log" not in sphinx_build.index_html.get_text()
+    assert not sphinx_build.index_html.select(".stderr")
+
+
+def test_stderr_ignore_does_not_allow_errors(sphinx_build_factory, directive):
+    source = directive(
+        "execute",
+        ["import sys", "print('hidden log', file=sys.stderr)", "raise ValueError('still fails')"],
+        [("stderr", "ignore")],
+    )
+    with pytest.raises(ExtensionError, match="Cell raised uncaught exception"):
+        sphinx_build_factory(source).build()
