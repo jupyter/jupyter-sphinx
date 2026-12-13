@@ -27,6 +27,11 @@ def csv_option(s):
     return [p.strip() for p in s.split(",")] if s else []
 
 
+def stderr_option(argument):
+    """Accept the existing flag form or explicitly hide the stderr stream."""
+    return "show" if not argument else directives.choice(argument, ("ignore",))
+
+
 def load_content(cell, location, logger):
     if cell.arguments:
         # As per 'sphinx.directives.code.LiteralInclude'
@@ -121,7 +126,7 @@ class JupyterCell(Directive):
         "lineno-start": directives.nonnegative_int,
         "emphasize-lines": directives.unchanged_required,
         "raises": csv_option,
-        "stderr": directives.flag,
+        "stderr": stderr_option,
     }
 
     def run(self):
@@ -145,7 +150,8 @@ class JupyterCell(Directive):
             code_below=("code-below" in self.options),
             emphasize_lines=hl_lines,
             raises=self.options.get("raises"),
-            stderr=("stderr" in self.options),
+            stderr=("stderr" in self.options and self.options["stderr"] != "ignore"),
+            ignore_stderr=(self.options.get("stderr") == "ignore"),
             classes=["jupyter_cell"],
         )
 

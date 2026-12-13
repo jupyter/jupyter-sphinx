@@ -188,6 +188,18 @@ produces:
 
     print("hello, world!", file=sys.stderr)
 
+To suppress both the build warning and the rendered ``stderr`` output,
+use ``:stderr: ignore``. This does not suppress exceptions raised by the
+cell; use ``raises`` to allow expected exceptions separately.
+
+.. code-block:: rst
+
+  .. jupyter-execute::
+      :stderr: ignore
+
+      import logging
+      logging.warning("not included in the rendered documentation")
+
 Manually forming Jupyter cells
 ------------------------------
 

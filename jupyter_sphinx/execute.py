@@ -170,14 +170,18 @@ class ExecuteJupyterCells(SphinxTransform):
                     traceback = "\n".join(errors[0]["traceback"])
                     raise ExtensionError(f"Cell raised uncaught exception:\n{traceback}")
 
-            # Raise error if cells print to stderr
+            # Warn if cells print to stderr without opting in or ignoring it.
             for node, cell in zip(nodes, notebook.cells):
                 stderr = [
                     output
                     for output in cell.outputs
                     if output["output_type"] == "stream" and output["name"] == "stderr"
                 ]
-                if stderr and not node.attributes["stderr"]:
+                if (
+                    stderr
+                    and not node.attributes["stderr"]
+                    and not node.attributes.get("ignore_stderr", False)
+                ):
                     js.logger.warning(f"Cell printed to stderr:\n{stderr[0]['text']}")
 
             # Insert input/output into placeholders for non-executed cells
