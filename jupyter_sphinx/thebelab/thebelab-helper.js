@@ -4,22 +4,17 @@ function initThebelab() {
     return;
   }
 
-  // Place all outputs below the source where this was not the case
-  // to make them recognizable by thebelab
-  let codeBelows = document.getElementsByClassName("thebelab-below");
-  for (var i = 0; i < codeBelows.length; i++) {
-    let prev = codeBelows[i];
-    // Find previous sibling element, compatible with IE8
-    do prev = prev.previousSibling;
-    while (prev && prev.nodeType !== 1);
-    swapSibling(prev, codeBelows[i]);
+  // The code marker is nested inside the input. Move the whole cell
+  // input before its output so Thebe can associate the two.
+  for (const code of document.querySelectorAll(".thebelab-below")) {
+    const input = code.closest(".cell_input");
+    if (!input) continue;
+    const output = input.previousElementSibling;
+    if (output && output.classList.contains("cell_output")) {
+      input.parentNode.insertBefore(input, output);
+    }
   }
 
   thebelab.bootstrap();
   activateButton.classList.add("thebelab-active");
-}
-
-function swapSibling(node1, node2) {
-  node1.parentNode.replaceChild(node1, node2);
-  node1.parentNode.insertBefore(node2, node1);
 }
